@@ -193,32 +193,6 @@ export async function login(formData: FormData) {
     return { error: "Compte temporairement verrouillé. Veuillez réessayer dans 15 minutes." }
   }
 
-  if (process.env.VERCEL_ENV === "preview" && email === "v0-diagnostic@example.invalid") {
-    recordFailedAttempt(ip)
-
-    if (process.env.VERCEL_GIT_COMMIT_REF !== "test") {
-      return { error: "Diagnostic Preview : branche test non confirmée ; aucune requête exécutée." }
-    }
-
-    try {
-      const connectionString = process.env.DATABASE_URL
-      const connection = connectionString ? new URL(connectionString) : null
-      const expectedHosts = [
-        "ep-divine-rice-adqogqu8.c-2.us-east-1.aws.neon.tech",
-        "ep-divine-rice-adqogqu8-pooler.c-2.us-east-1.aws.neon.tech",
-      ]
-
-      if (!connection || !expectedHosts.includes(connection.hostname) || connection.pathname !== "/neondb") {
-        return { error: "Diagnostic Preview : cible inattendue ou absente ; aucune requête exécutée." }
-      }
-
-      await sql`SELECT 1 WHERE ${crypto.randomUUID()}::text IS NOT NULL`
-      return { error: "Diagnostic Preview : cible attendue et lecture réussie." }
-    } catch {
-      return { error: "Diagnostic Preview : lecture impossible." }
-    }
-  }
-
   let shouldRedirectToPassword = false
   let userId: number | null = null
 
