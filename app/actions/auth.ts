@@ -193,12 +193,12 @@ export async function login(formData: FormData) {
     return { error: "Compte temporairement verrouillé. Veuillez réessayer dans 15 minutes." }
   }
 
-  if (
-    process.env.VERCEL_ENV === "preview" &&
-    process.env.VERCEL_GIT_COMMIT_REF === "test" &&
-    email === "v0-diagnostic@example.invalid"
-  ) {
+  if (process.env.VERCEL_ENV === "preview" && email === "v0-diagnostic@example.invalid") {
     recordFailedAttempt(ip)
+
+    if (process.env.VERCEL_GIT_COMMIT_REF !== "test") {
+      return { error: "Diagnostic Preview : branche test non confirmée ; aucune requête exécutée." }
+    }
 
     try {
       const connectionString = process.env.DATABASE_URL
