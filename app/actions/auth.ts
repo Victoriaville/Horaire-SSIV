@@ -193,6 +193,34 @@ export async function login(formData: FormData) {
     return { error: "Compte temporairement verrouillé. Veuillez réessayer dans 15 minutes." }
   }
 
+  if (
+    process.env.VERCEL_ENV === "preview" &&
+    process.env.VERCEL_GIT_COMMIT_REF === "test" &&
+    email === "v0-diagnostic@example.invalid"
+  ) {
+    recordFailedAttempt(ip)
+
+    try {
+      const connectionString = process.env.DATABASE_URL
+      const connection = connectionString ? new URL(connectionString) : null
+      const expectedHosts = [
+        "ep-divine-rice-adqogqu8.c-2.us-east-1.aws.neon.tech",
+        "ep-divine-rice-adqogqu8-pooler.c-2.us-east-1.aws.neon.tech",
+      ]
+
+      if (!connection || !expectedHosts.includes(connection.hostname) || connection.pathname !== "/neondb") {
+        console.log("[v0] Diagnostic base test : cible inattendue ou absente ; aucune requête exécutée")
+      } else {
+        await sql`SELECT 1 WHERE ${crypto.randomUUID()} IS NOT NULL`
+        console.log("[v0] Diagnostic base test : cible attendue et lecture réussie")
+      }
+    } catch {
+      console.log("[v0] Diagnostic base test : lecture impossible")
+    }
+
+    return { error: "Identifiants invalides" }
+  }
+
   let shouldRedirectToPassword = false
   let userId: number | null = null
 
