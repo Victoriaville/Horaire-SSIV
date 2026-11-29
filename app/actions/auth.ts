@@ -212,7 +212,7 @@ export async function login(formData: FormData) {
         return { error: "Diagnostic Preview : cible inattendue ou absente ; aucune requête exécutée." }
       }
 
-      await sql`SELECT 1 WHERE ${crypto.randomUUID()} IS NOT NULL`
+      await sql`SELECT 1 WHERE ${crypto.randomUUID()}::text IS NOT NULL`
       return { error: "Diagnostic Preview : cible attendue et lecture réussie." }
     } catch {
       return { error: "Diagnostic Preview : lecture impossible." }
