@@ -209,16 +209,14 @@ export async function login(formData: FormData) {
       ]
 
       if (!connection || !expectedHosts.includes(connection.hostname) || connection.pathname !== "/neondb") {
-        console.log("[v0] Diagnostic base test : cible inattendue ou absente ; aucune requête exécutée")
-      } else {
-        await sql`SELECT 1 WHERE ${crypto.randomUUID()} IS NOT NULL`
-        console.log("[v0] Diagnostic base test : cible attendue et lecture réussie")
+        return { error: "Diagnostic Preview : cible inattendue ou absente ; aucune requête exécutée." }
       }
-    } catch {
-      console.log("[v0] Diagnostic base test : lecture impossible")
-    }
 
-    return { error: "Identifiants invalides" }
+      await sql`SELECT 1 WHERE ${crypto.randomUUID()} IS NOT NULL`
+      return { error: "Diagnostic Preview : cible attendue et lecture réussie." }
+    } catch {
+      return { error: "Diagnostic Preview : lecture impossible." }
+    }
   }
 
   let shouldRedirectToPassword = false
