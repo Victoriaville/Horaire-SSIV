@@ -26,9 +26,9 @@ const NEW_TYPES = [
 async function main() {
   console.log('[v0] Starting migration for 18 new audit action types...\n')
 
-  const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL
+  const databaseUrl = process.env.DATABASE_URL
   if (!databaseUrl) {
-    console.error('[v0] ❌ ERROR: DATABASE_URL or POSTGRES_URL not set')
+    console.error('[v0] ❌ ERROR: DATABASE_URL not set')
     process.exit(1)
   }
 

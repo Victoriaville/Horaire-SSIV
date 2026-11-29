@@ -7,9 +7,9 @@ const MISSING_TYPES = ['TEAM_CREATED', 'TEAM_MEMBER_ADDED', 'TEAM_MEMBER_REMOVED
 async function main() {
   console.log('[v0] Adding remaining 4 team-related audit types...\n')
 
-  const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL
+  const databaseUrl = process.env.DATABASE_URL
   if (!databaseUrl) {
-    console.error('[v0] ❌ ERROR: DATABASE_URL or POSTGRES_URL not set')
+    console.error('[v0] ❌ ERROR: DATABASE_URL not set')
     process.exit(1)
   }
 
