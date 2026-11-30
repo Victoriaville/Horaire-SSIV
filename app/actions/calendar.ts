@@ -352,7 +352,7 @@ export async function getActingDesignationsForRange(startDate: string, endDate: 
 }
 
 export async function getShiftWithAssignments(shiftId: number, shiftDate: string | Date) {
-  const db = neon(process.env.DATABASE_URL!, { fetchConnectionCache: true, disableWarningInBrowsers: true })
+  const db = neon(process.env.DATABASE_URL!, {  disableWarningInBrowsers: true })
 
   const shiftDateStr = typeof shiftDate === "string" ? shiftDate : formatISO(shiftDate, { representation: "date" })
 

@@ -16,7 +16,7 @@ let sqlClient: ReturnType<typeof neon> | null = null
 function getSqlClient() {
   if (!sqlClient) {
     sqlClient = neon(getConnectionString(), {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
   }

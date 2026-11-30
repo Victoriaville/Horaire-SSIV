@@ -7,7 +7,7 @@ import { getSession } from "./auth"
 import { checkConsecutiveHours } from "@/lib/consecutive-hours"
 
 const sql = neon(process.env.DATABASE_URL!, {
-  fetchConnectionCache: true,
+  
   disableWarningInBrowsers: true,
 })
 

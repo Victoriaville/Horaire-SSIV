@@ -29,7 +29,7 @@ function assertTestDatabase(databaseUrl: string | undefined) {
 const databaseUrl = process.env.DATABASE_URL
 assertTestDatabase(databaseUrl)
 const sql = neon(databaseUrl!, {
-  fetchConnectionCache: true,
+  
   disableWarningInBrowsers: true,
 })
 

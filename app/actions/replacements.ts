@@ -190,7 +190,7 @@ export async function createReplacementFromShift(
 
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -351,7 +351,7 @@ export async function applyForReplacement(replacementId: number, firefighterId?:
 
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -472,7 +472,7 @@ export async function withdrawApplication(applicationId: number) {
 
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -510,7 +510,7 @@ export async function approveApplication(
 
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -722,7 +722,7 @@ export async function rejectApplication(applicationId: number) {
 
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -815,7 +815,7 @@ export async function deleteReplacement(replacementId: number) {
 
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -900,7 +900,7 @@ async function getNextExtraFirefighterNumber(
   teamId: number
 ): Promise<number> {
   const db = neon(process.env.DATABASE_URL!, {
-    fetchConnectionCache: true,
+    
     disableWarningInBrowsers: true,
   })
 
@@ -950,7 +950,7 @@ export async function createExtraFirefighterReplacement(
     })
 
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -1102,7 +1102,7 @@ export async function updateReplacementAssignment(replacementId: number, assigne
 
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -1219,7 +1219,7 @@ export async function updateReplacementAssignment(replacementId: number, assigne
 export async function getAvailableFirefighters(replacementId: number) {
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -1267,7 +1267,7 @@ export async function approveReplacementRequest(replacementId: number, deadlineS
 
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -1418,7 +1418,7 @@ export async function rejectReplacementRequest(replacementId: number) {
 
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -1515,7 +1515,7 @@ export async function requestReplacement(
   
   try {
   const db = neon(process.env.DATABASE_URL!, {
-  fetchConnectionCache: true,
+  
   disableWarningInBrowsers: true,
   })
   
@@ -1593,7 +1593,7 @@ export async function removeReplacementAssignment(replacementId: number) {
 
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -1726,7 +1726,7 @@ export async function removeReplacementAssignment(replacementId: number) {
 export async function getExpiredReplacements() {
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -1767,7 +1767,7 @@ export async function reactivateApplication(applicationId: number) {
 
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -1816,7 +1816,7 @@ export async function getReplacementsForShift(shiftDate: string, shiftType: stri
     console.log("[v0] getReplacementsForShift - Fetching for:", { shiftDate, shiftType, teamId })
 
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -1878,7 +1878,7 @@ export async function getReplacementsForShift(shiftDate: string, shiftType: stri
 export async function getUserReplacementRequests(userId: number) {
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -1916,7 +1916,7 @@ export async function getUserReplacementRequests(userId: number) {
 export async function getDirectAssignments() {
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
@@ -2329,7 +2329,7 @@ export async function getAssignedReplacements(
 export async function getAssignedReplacementsNeedingAttention() {
   try {
     const db = neon(process.env.DATABASE_URL!, {
-      fetchConnectionCache: true,
+      
       disableWarningInBrowsers: true,
     })
 
