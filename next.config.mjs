@@ -1,5 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  ...(process.env.NODE_ENV === 'development' && {
+    experimental: {
+      serverActions: {
+        allowedOrigins: ['workspace-pomckmra-cce986cf58474475.v0.build'],
+      },
+    },
+  }),
   eslint: {
     ignoreDuringBuilds: true,
   },
