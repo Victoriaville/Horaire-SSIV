@@ -3,7 +3,7 @@
 import { sql } from "@/lib/db"
 import { getSession } from "@/app/actions/auth"
 
-import type { EmailTemplate } from "@/app/actions/email-templates"
+import type { EmailTemplate } from "@/lib/email-template-types"
 
 export async function getAllEmailTemplates(): Promise<EmailTemplate[]> {
   const user = await getSession()

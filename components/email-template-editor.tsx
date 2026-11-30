@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { ArrowLeft, Save } from "lucide-react"
 import { updateEmailTemplate } from "@/app/actions/email-templates"
 import { useToast } from "@/hooks/use-toast"
-import type { EmailTemplate } from "@/app/actions/email-templates"
+import type { EmailTemplate } from "@/lib/email-template-types"
 
 interface EmailTemplateEditorProps {
   template: EmailTemplate

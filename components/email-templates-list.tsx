@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { EmailTemplateEditor } from "@/components/email-template-editor"
-import type { EmailTemplate } from "@/app/actions/email-templates"
+import type { EmailTemplate } from "@/lib/email-template-types"
 import { Mail } from "lucide-react"
 
 interface EmailTemplatesListProps {
