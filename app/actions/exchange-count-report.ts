@@ -1,7 +1,7 @@
 'use server'
 
 import { getSession } from '@/app/actions/auth'
-import { sql } from '@vercel/postgres'
+import { sql } from '@/lib/db'
 
 export interface FirefighterExchangeCount {
   id: number
@@ -34,7 +34,7 @@ export async function getExchangeCountReport() {
     // Transform flat data into the required structure
     const firefighterMap = new Map<number, FirefighterExchangeCount>()
 
-    for (const row of data.rows) {
+    for (const row of data) {
       if (!firefighterMap.has(row.id)) {
         firefighterMap.set(row.id, {
           id: row.id,
@@ -60,7 +60,7 @@ export async function getExchangeCountReport() {
       ORDER BY year DESC
     `
 
-    const years = allYears.rows.map((row: any) => row.year as number)
+    const years = allYears.map((row: any) => row.year as number)
 
     return {
       firefighters,
