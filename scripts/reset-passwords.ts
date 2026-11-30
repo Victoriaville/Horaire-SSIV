@@ -3,6 +3,31 @@
 
 import { neon } from "@neondatabase/serverless"
 
+function assertTestDatabase(databaseUrl: string | undefined) {
+  let url: URL
+  try {
+    url = new URL(databaseUrl || "")
+  } catch {
+    throw new Error("DATABASE_URL invalide : réinitialisation annulée")
+  }
+
+  const allowedHosts = new Set([
+    "ep-divine-rice-adqogqu8.c-2.us-east-1.aws.neon.tech",
+    "ep-divine-rice-adqogqu8-pooler.c-2.us-east-1.aws.neon.tech",
+  ])
+  const allowedParameters = new Set(["sslmode", "channel_binding"])
+
+  if (
+    !["postgres:", "postgresql:"].includes(url.protocol) ||
+    !allowedHosts.has(url.hostname) ||
+    url.pathname !== "/neondb" ||
+    (url.port && url.port !== "5432") ||
+    [...url.searchParams.keys()].some((key) => !allowedParameters.has(key))
+  ) {
+    throw new Error("Base autre que Neon test ou paramètres non autorisés : réinitialisation annulée")
+  }
+}
+
 // PBKDF2 hash function (same as in auth.ts)
 async function hashPassword(password: string): Promise<string> {
   const encoder = new TextEncoder()
@@ -38,6 +63,7 @@ async function hashPassword(password: string): Promise<string> {
 }
 
 async function resetAllPasswords() {
+  assertTestDatabase(process.env.DATABASE_URL)
   const sql = neon(process.env.DATABASE_URL!)
 
   // Generate hash for "SSIV2026"

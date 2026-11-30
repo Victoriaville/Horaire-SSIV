@@ -1,10 +1,36 @@
 import { neon } from "@neondatabase/serverless"
 import { webcrypto } from "crypto"
 
+function assertTestDatabase(databaseUrl) {
+  let url
+  try {
+    url = new URL(databaseUrl)
+  } catch {
+    throw new Error("DATABASE_URL invalide : réinitialisation annulée")
+  }
+
+  const allowedHosts = new Set([
+    "ep-divine-rice-adqogqu8.c-2.us-east-1.aws.neon.tech",
+    "ep-divine-rice-adqogqu8-pooler.c-2.us-east-1.aws.neon.tech",
+  ])
+  const allowedParameters = new Set(["sslmode", "channel_binding"])
+
+  if (
+    !["postgres:", "postgresql:"].includes(url.protocol) ||
+    !allowedHosts.has(url.hostname) ||
+    url.pathname !== "/neondb" ||
+    (url.port && url.port !== "5432") ||
+    [...url.searchParams.keys()].some((key) => !allowedParameters.has(key))
+  ) {
+    throw new Error("Base autre que Neon test ou paramètres non autorisés : réinitialisation annulée")
+  }
+}
+
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) {
   throw new Error("DATABASE_URL environment variable is not set")
 }
+assertTestDatabase(databaseUrl)
 const sql = neon(databaseUrl)
 
 // Embedded hashPassword function (copied from app/actions/auth.ts)
