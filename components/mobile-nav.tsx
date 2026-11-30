@@ -37,7 +37,6 @@ export function MobileNav({
     ...(isAdmin
       ? [
           { href: "/dashboard/admin/audit-logs", label: "Journal d'activités" },
-          { href: "/dashboard/admin/run-scripts", label: "Scripts SQL" },
         ]
       : []),
   ]

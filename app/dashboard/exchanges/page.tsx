@@ -10,9 +10,7 @@ import {
 import { getAllFirefighters } from "@/app/actions/teams"
 import { ExchangesTabs } from "@/components/exchanges-tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { AlertCircle } from "lucide-react"
-import Link from "next/link"
 import { parseLocalDate } from "@/lib/date-utils"
 
 export const dynamic = "force-dynamic"
@@ -46,25 +44,8 @@ export default async function ExchangesPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-orange-800">
-              Pour utiliser cette fonctionnalité, vous devez d'abord exécuter le script SQL qui créera les tables
-              nécessaires.
+              Veuillez contacter un administrateur pour configurer cette fonctionnalité.
             </p>
-            <div className="flex gap-3">
-              {user.is_admin ? (
-                <>
-                  <Button asChild>
-                    <Link href="/dashboard/admin/run-scripts">Exécuter le script maintenant</Link>
-                  </Button>
-                  <Button variant="outline" asChild>
-                    <Link href="/dashboard/settings">Aller aux paramètres</Link>
-                  </Button>
-                </>
-              ) : (
-                <p className="text-sm text-orange-800">
-                  Veuillez contacter un administrateur pour configurer cette fonctionnalité.
-                </p>
-              )}
-            </div>
           </CardContent>
         </Card>
       </div>

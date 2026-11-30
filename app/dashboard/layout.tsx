@@ -130,11 +130,7 @@ export default async function DashboardLayout({
                     Journal d'activités
                   </Button>
                 </Link>
-                <Link href="/dashboard/admin/run-scripts" scroll={false}>
-                  <Button variant="ghost" size="sm">
-                    Scripts SQL
-                  </Button>
-                </Link>
+
               </>
             )}
           </nav>
