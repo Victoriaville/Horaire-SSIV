@@ -1,7 +1,7 @@
 import { getAuditLogs } from "@/app/actions/audit"
 import { AuditLogsTable } from "@/components/audit-logs-table"
 import { RefreshOnFocus } from "@/components/refresh-on-focus"
-import { db } from "@vercel/postgres"
+import { sql } from "@/lib/db"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
@@ -36,13 +36,13 @@ export default async function AuditLogsPage({
   })
 
   // Fetch all users for the dropdown
-  const allUsersResult = await db`
+  const allUsersResult = await sql`
     SELECT id, first_name, last_name, email
     FROM users
     ORDER BY first_name, last_name
   `
 
-  const allUsers = (allUsersResult as any).rows?.map((user: any) => ({
+  const allUsers = allUsersResult.map((user: any) => ({
     id: user.id,
     first_name: user.first_name,
     last_name: user.last_name,
