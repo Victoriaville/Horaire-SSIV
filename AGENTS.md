@@ -1,5 +1,13 @@
 # Consignes du projet
 
+## Modifications et branche test
+
+Avant toute modification, expliquer les changements, les fichiers concernés, les risques et le retour arrière, puis attendre mon accord. Cet accord autorise aussi à committer et pousser automatiquement ces changements sur la branche `test`, sans deuxième confirmation.
+
+Si une modification est très risquée et qu’il serait utile de la conserver localement avant de la pousser sur `test`, m’en aviser avant la modification et expliquer pourquoi. Je choisirai alors s’il faut la garder locale ou la pousser.
+
+Toute publication sur `main` ou en Production exige toujours mon accord explicite.
+
 ## Connexion dans l’aperçu v0
 
 - Dans un nouveau chat ou après une reprise de l’espace de travail, vérifier l’adresse exacte de l’aperçu actif dans les informations de l’espace de travail. Si elle n’est pas disponible, demander l’adresse à l’utilisateur. Ne jamais la déduire des en-têtes d’une requête.
