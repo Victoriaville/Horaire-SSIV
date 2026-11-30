@@ -1,12 +1,13 @@
 # Consignes du projet
 
-## Modifications et branche test
+## Modifications, branches et environnements
 
-Avant toute modification, expliquer les changements, les fichiers concernés, les risques et le retour arrière, puis attendre mon accord. Cet accord autorise aussi à committer et pousser automatiquement ces changements sur la branche `test`, sans deuxième confirmation.
-
-Si une modification est très risquée et qu’il serait utile de la conserver localement avant de la pousser sur `test`, m’en aviser avant la modification et expliquer pourquoi. Je choisirai alors s’il faut la garder locale ou la pousser.
-
-Toute publication sur `main` ou en Production exige toujours mon accord explicite.
+- `main` est la branche de production ; `test` est la branche d’essai associée à Preview. Par défaut, effectuer les changements et validations sur `test` et sur la branche Neon `test`. Vérifier les cibles effectives avant toute écriture ; ne pas supposer qu’un environnement Preview ou Développement utilise la bonne base.
+- Ne pas créer de branche Git, de worktree ou de branche Neon temporaire, ni changer de branche ou d’environnement, sauf demande explicite de l’utilisateur précisant la cible. Développer et valider sur `test` avant toute promotion vers `main`.
+- Avant toute modification, expliquer les changements, les fichiers concernés, les risques et le retour arrière, puis attendre l’accord de l’utilisateur. Si la proposition annonce le commit, le push sur `test` et le possible déploiement Preview, cet accord autorise ces opérations sans deuxième confirmation.
+- Si une modification est très risquée et qu’il serait utile de la garder locale avant de la pousser sur `test`, en aviser l’utilisateur avant la modification, expliquer pourquoi et le laisser choisir. Respecter son choix de conserver les changements locaux.
+- Avant toute écriture de données en Preview ou Développement, vérifier que `DATABASE_URL` pointe vers la branche Neon `test`, distincte de Production. Utiliser `DATABASE_URL` pour la connexion applicative ; ne pas basculer silencieusement vers `POSTGRES_URL`, `DATABASE_URL_UNPOOLED` ou les variables `PG*`. Si la cible ne peut pas être confirmée, arrêter et en informer l’utilisateur.
+- Ne jamais pousser ou fusionner vers `main`, ni déployer vers `main` ou en Production, sans expliquer l’impact et obtenir l’accord explicite de l’utilisateur. Avant toute promotion, vérifier le diff, effectuer les contrôles pertinents et vérifier que les variables de Production restent inchangées.
 
 ## Connexion dans l’aperçu v0
 
