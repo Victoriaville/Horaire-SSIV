@@ -2,12 +2,10 @@ import "server-only"
 import { neon } from "@neondatabase/serverless"
 
 function getConnectionString() {
-  const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL
+  const connectionString = process.env.DATABASE_URL
 
   if (!connectionString) {
-    throw new Error(
-      "Database connection string not found. Please set DATABASE_URL or POSTGRES_URL environment variable.",
-    )
+    throw new Error("Database connection string not found. Please set DATABASE_URL environment variable.")
   }
 
   return connectionString
