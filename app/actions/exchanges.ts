@@ -892,7 +892,7 @@ export async function deleteApprovedExchange(exchangeId: number) {
 
       await createAuditLog({
         userId: user.id,
-        actionType: "EXCHANGE_APPROVED_DELETED",
+        actionType: "EXCHANGE_APPROVED_CANCELLED",
         tableName: "shift_exchanges",
         recordId: exchangeId,
         description: `Échange approuvé supprimé: ${requester?.first_name} ${requester?.last_name} ↔ ${target?.first_name} ${target?.last_name}`,
