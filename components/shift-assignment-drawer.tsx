@@ -422,6 +422,7 @@ export function ShiftAssignmentDrawer({
   }, [shift?.id, shift?.shift_type])
 
   const refreshReplacements = async () => {
+    if (!shift) return
     setLoadingReplacements(true)
     const shiftDate = formatDateForDB(shift.date)
     const data = await getReplacementsForShift(shiftDate, shift.shift_type, shift.team_id)
@@ -475,6 +476,8 @@ export function ShiftAssignmentDrawer({
   }
 
   const handleCreateReplacement = async () => {
+    if (!shift) return
+
     if (typeof window !== "undefined") {
       const scrollPos = window.scrollY
       // console.log("[v0] Drawer - saving scroll at start of handleCreateReplacement:", scrollPos)
@@ -658,7 +661,7 @@ export function ShiftAssignmentDrawer({
   }
 
   const handleCreateExtraRequest = async () => {
-    if (isLoading) return
+    if (!shift || isLoading) return
 
     if (isExtraPartial && extraStartTime >= extraEndTime) {
       toast.error("L'heure de début doit être avant l'heure de fin")
@@ -680,6 +683,7 @@ export function ShiftAssignmentDrawer({
   }
 
   const executeCreateExtraRequest = async () => {
+    if (!shift) return
     setIsLoading(true)
 
     const shiftDate = formatDateForDB(shift.date)
@@ -729,6 +733,7 @@ export function ShiftAssignmentDrawer({
   }
 
   const handleRemoveExtraFirefighter = async (userId: number, firefighterName: string) => {
+    if (!shift) return
     setIsLoading(true)
 
     const result = await removeFirefighterFromShift(shift.id, userId)
@@ -978,6 +983,7 @@ export function ShiftAssignmentDrawer({
   }
 
   const handleRemoveReplacement2 = async (firefighterId: number) => {
+    if (!shift) return
     const replacementsForUser = groupedReplacements.get(firefighterId)
     if (!replacementsForUser) return
 
@@ -1427,6 +1433,7 @@ export function ShiftAssignmentDrawer({
   // The original implementation was correct and is kept below.
   // The duplicate definition has been removed.
   const handleRemoveReplacementAssignment_updated = async (replacementId: number, assignedName: string) => {
+    if (!shift) return
     console.log("[v0] handleRemoveReplacementAssignment_updated CALLED", { replacementId, assignedName })
     try {
       setLoadingReplacements(true)
