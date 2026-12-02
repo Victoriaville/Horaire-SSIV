@@ -57,8 +57,8 @@ interface AuditLogParams {
   actionType: AuditActionType
   tableName?: string
   recordId?: number
-  oldValues?: Record<string, any>
-  newValues?: Record<string, any>
+  oldValues?: Record<string, any> | null
+  newValues?: Record<string, any> | null
   description: string
 }
 
