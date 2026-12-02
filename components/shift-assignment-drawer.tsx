@@ -1081,6 +1081,7 @@ export function ShiftAssignmentDrawer({
   })
 
   currentAssignments.forEach((assignment) => {
+    if (!shift) return
     // Group by replacement_order (includes both direct assignments and approved replacements)
     if (assignment.replacement_order && assignment.replaced_user_id) {
       if (!groupedReplacements.has(assignment.replaced_user_id)) {
@@ -1130,6 +1131,7 @@ export function ShiftAssignmentDrawer({
   })
 
   assignedReplacements.forEach((r: any) => {
+    if (!shift) return
     // Skip extra firefighters (user_id = null) as they're handled separately in the replacements loop
     if (r.user_id === null) {
       return
@@ -1218,6 +1220,7 @@ export function ShiftAssignmentDrawer({
   })
 
   replacements.forEach((r: any) => {
+    if (!shift) return
     // Skip only normal (non-extra) replacements that already have approved applications
     // Keep extra firefighters visible even if they have approved applications
     const hasApprovedApp = r.applications?.some((app: any) => app.status === "approved")
