@@ -87,7 +87,6 @@ interface ShiftAssignmentDrawerProps {
     last_name: string
     role: string
     email?: string | null
-    position_code?: string | null
     is_extra?: boolean
     is_partial?: boolean
     start_time?: string
@@ -1354,12 +1353,6 @@ export function ShiftAssignmentDrawer({
           ...assignment,
           name: `${assignment.first_name} ${assignment.last_name}`,
         }
-      })
-      .sort((a, b) => {
-        // Position code sorting
-        const posA = a.position_code || ""
-        const posB = b.position_code || ""
-        return posA.localeCompare(posB)
       })
 
     return { displayedAssignments: assignments }
