@@ -574,8 +574,8 @@ export function ShiftAssignmentDrawer({
     setSelectedFirefighter(null)
     // Reset partial states to false and clear times
     setIsPartial(false)
-    setPartialStartTime(getDefaultReplacementTimes(shift?.shift_type).startTime)
-    setPartialEndTime(getDefaultReplacementTimes(shift?.shift_type).endTime)
+    setPartialStartTime(defaultTimes.startTime)
+    setPartialEndTime(defaultTimes.endTime)
 
     setLeaveBank1("")
     setLeaveHours1("")
