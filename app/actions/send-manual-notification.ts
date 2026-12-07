@@ -100,7 +100,6 @@ export async function sendManualNotification(message: string, recipientIds: numb
       name: string
       channels: {
         inApp: boolean
-        email: boolean | "disabled"
       }
       status: "success" | "partial" | "failed" | "skipped"
     }> = []
@@ -115,10 +114,8 @@ export async function sendManualNotification(message: string, recipientIds: numb
         const userPrefs = await sql`
           SELECT 
             u.id,
-            u.first_name || ' ' || u.last_name as name,
-            np.enable_email
+            u.first_name || ' ' || u.last_name as name
           FROM users u
-          LEFT JOIN notification_preferences np ON u.id = np.user_id
           WHERE u.id = ${recipientId}
         `
 
@@ -129,7 +126,7 @@ export async function sendManualNotification(message: string, recipientIds: numb
 
           deliveryDetails.push({
             name: "Utilisateur inconnu",
-            channels: { inApp: false, email: "disabled" },
+            channels: { inApp: false },
             status: "skipped",
           })
         } else {
@@ -137,7 +134,6 @@ export async function sendManualNotification(message: string, recipientIds: numb
 
           const channelStatus = {
             inApp: false,
-            email: user.enable_email === true ? false : ("disabled" as const),
           }
 
           try {
@@ -154,32 +150,8 @@ export async function sendManualNotification(message: string, recipientIds: numb
             channelsSent.push("in_app")
             channelStatus.inApp = true
 
-            if (user.enable_email === true) {
-              channelsSent.push("email")
-              channelStatus.email = true
-            }
-
-            console.log("[v0] createNotification called successfully for user", recipientId, "channels:", channelsSent)
-
-            const enabledChannels = [
-              true, // in_app always enabled
-              user.enable_email === true,
-            ].filter(Boolean).length
-
-            const sentChannels = channelsSent.length
-
-            if (sentChannels === enabledChannels && enabledChannels > 1) {
-              deliveryStatus = "success"
-              successCount++
-            } else if (sentChannels === 1 && enabledChannels === 1) {
-              // Only in-app available and sent = success
-              deliveryStatus = "success"
-              successCount++
-            } else {
-              // Some channels enabled but not all sent = partial
-              deliveryStatus = "partial"
-              partialCount++
-            }
+            deliveryStatus = "success"
+            successCount++
 
             deliveryDetails.push({
               name: user.name,
@@ -194,7 +166,7 @@ export async function sendManualNotification(message: string, recipientIds: numb
 
             deliveryDetails.push({
               name: user.name,
-              channels: { inApp: false, email: "disabled" },
+              channels: { inApp: false },
               status: "failed",
             })
           }
@@ -238,14 +210,14 @@ export async function sendManualNotification(message: string, recipientIds: numb
             ${recipientId},
             ${"failed"},
             ${[]},
-            ${["in_app", "email"]},
+            ${["in_app"]},
             ${error instanceof Error ? error.message : String(error)}
           )
         `
 
         deliveryDetails.push({
           name: "Erreur",
-          channels: { inApp: false, email: false },
+          channels: { inApp: false },
           status: "failed",
         })
       }

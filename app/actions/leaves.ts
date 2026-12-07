@@ -5,7 +5,6 @@ import { getSession } from "@/app/actions/auth"
 import { revalidatePath } from "next/cache"
 import { createNotification } from "./notifications"
 import { parseLocalDate } from "@/lib/date-utils"
-import { sendEmail } from "@/lib/email"
 
 async function checkOverlappingLeaves(userId: number, startDate: string, endDate: string, excludeLeaveId?: number) {
   const query = excludeLeaveId
@@ -313,21 +312,6 @@ export async function approveLeave(leaveId: number) {
       user.id, // Track who approved the leave
     )
 
-    try {
-      await sendEmail({
-        to: leave.email,
-        templateType: "leave_approved",
-        variables: {
-          name: `${leave.first_name} ${leave.last_name}`,
-          startDate: startDateFormatted,
-          endDate: endDateFormatted,
-          appUrl: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-        },
-      })
-    } catch (emailError) {
-      console.error("Error sending approval email:", emailError)
-    }
-
     revalidatePath("/dashboard/absences")
 
     try {
@@ -381,22 +365,6 @@ export async function rejectLeave(leaveId: number, rejectionReason?: string) {
       "leave",
       user.id, // Track who rejected the leave
     )
-
-    try {
-      await sendEmail({
-        to: leave.email,
-        templateType: "leave_rejected",
-        variables: {
-          name: `${leave.first_name} ${leave.last_name}`,
-          startDate: startDateFormatted,
-          endDate: endDateFormatted,
-          reason: rejectionReason || "",
-          appUrl: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-        },
-      })
-    } catch (emailError) {
-      console.error("Error sending rejection email:", emailError)
-    }
 
     revalidatePath("/dashboard/absences")
 

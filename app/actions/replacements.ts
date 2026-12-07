@@ -2,7 +2,7 @@
 
 import { sql, invalidateCache } from "@/lib/db"
 import { getSession } from "@/app/actions/auth"
-import { createNotification, sendBatchReplacementEmails, createBatchNotificationsInApp } from "./notifications"
+import { createNotification, createBatchNotificationsInApp } from "./notifications"
 import { calculateAutoDeadline, formatLocalDate, calculateEndOfShiftDeadline } from "@/lib/date-utils"
 import { revalidatePath } from "next/cache"
 import { neon } from "@neondatabase/serverless"
@@ -296,24 +296,6 @@ export async function createReplacementFromShift(
       })
     }
 
-    let emailResults
-    if (process.env.VERCEL_ENV === "production" && shouldSendNotifications) {
-      emailResults = await sendBatchReplacementEmails(replacementId, firefighterToReplaceName, deadlineLabel!)
-    } else {
-      // In preview, simulate email sending
-      emailResults = {
-        success: true,
-        sent: shouldSendNotifications ? eligibleUsers.length : 0,
-        failed: 0,
-        recipients: shouldSendNotifications
-          ? eligibleUsers.map((u: any) => ({
-              userId: u.id,
-              success: true,
-            }))
-          : [],
-      }
-    }
-
     await createAuditLog({
       userId: user.id,
       actionType: "REPLACEMENT_CREATED",
@@ -330,7 +312,7 @@ export async function createReplacementFromShift(
       console.error("Error invalidating cache:", cacheError)
     }
 
-    return { success: true, id: replacementId, emailResults }
+    return { success: true, id: replacementId }
   } catch (error) {
     console.error("createReplacementFromShift: Error", error)
     return { error: "Erreur lors de la création du remplacement" }
@@ -1073,12 +1055,6 @@ export async function createExtraFirefighterReplacement(
       })
     }
 
-    if (process.env.VERCEL_ENV === "production" && shouldSendNotifications) {
-      sendBatchReplacementEmails(replacementId, firefighterToReplaceName, deadlineLabel!).catch((error) => {
-        console.error("PRODUCTION: Batch email sending failed:", error)
-      })
-    }
-
     try {
       invalidateCache()
       revalidatePath("/dashboard/calendar")
@@ -1387,11 +1363,6 @@ export async function approveReplacementRequest(replacementId: number, deadlineS
         ).catch((error) => {
           console.error("Background notification creation failed:", error)
         })
-      }
-
-      // Send emails in production
-      if (process.env.VERCEL_ENV === "production" && shouldSendNotifications) {
-        await sendBatchReplacementEmails(replacementId, firefighterToReplaceName, deadlineLabel!)
       }
     }
 

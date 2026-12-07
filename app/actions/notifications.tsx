@@ -3,17 +3,6 @@
 import { sql } from "@/lib/db"
 import { getSession } from "@/app/actions/auth"
 import { revalidatePath } from "next/cache"
-import crypto from "crypto"
-import {
-  sendEmail,
-  sendBatchEmails,
-  getReplacementAvailableEmail,
-  getApplicationRejectedEmail,
-  getApplicationApprovedEmail,
-  // Removed getExchangeRequestEmail, getExchangeApprovedEmail, getExchangeRejectedEmail, getExchangeRequestConfirmationEmail
-} from "@/lib/email"
-import { parseLocalDate } from "@/lib/date-utils"
-// crypto is available globally in Node.js
 
 export async function getUserNotifications(userId: number) {
   const notifications = await sql`
@@ -145,14 +134,8 @@ export async function createNotification(
     // Get user preferences and contact info
     const userPrefs = await sql`
       SELECT 
-        u.email,
         u.first_name,
-        u.last_name,
-        np.enable_email,
-        np.notify_replacement_available,
-        np.notify_replacement_accepted,
-        np.notify_replacement_rejected,
-        np.notify_schedule_change
+        u.last_name
       FROM users u
       LEFT JOIN notification_preferences np ON u.id = np.user_id
       WHERE u.id = ${userId}
@@ -173,9 +156,6 @@ export async function createNotification(
       }
       return { success: true }
     }
-
-    const user = userPrefs[0]
-    const fullName = `${user.first_name} ${user.last_name}`
 
     console.log("[v0] Final notification status:", {
       channelsSent,
@@ -229,7 +209,6 @@ export async function updateUserPreferences(
   userId: number,
   preferences: {
     enable_app?: boolean
-    enable_email?: boolean
     notify_replacement_available?: boolean
     notify_replacement_accepted?: boolean
     notify_replacement_rejected?: boolean
@@ -252,14 +231,12 @@ export async function updateUserPreferences(
         INSERT INTO notification_preferences (
           user_id,
           enable_app,
-          enable_email,
           notify_replacement_available,
           notify_replacement_accepted,
           notify_replacement_rejected
         ) VALUES (
           ${userId},
           ${preferences.enable_app ?? true},
-          ${preferences.enable_email ?? false},
           ${preferences.notify_replacement_available ?? false},
           ${preferences.notify_replacement_accepted ?? false},
           ${preferences.notify_replacement_rejected ?? false}
@@ -270,7 +247,6 @@ export async function updateUserPreferences(
         UPDATE notification_preferences
         SET
           enable_app = ${preferences.enable_app ?? existing[0].enable_app},
-          enable_email = ${preferences.enable_email ?? existing[0].enable_email},
           notify_replacement_available = ${preferences.notify_replacement_available ?? existing[0].notify_replacement_available},
           notify_replacement_accepted = ${preferences.notify_replacement_accepted ?? existing[0].notify_replacement_accepted},
           notify_replacement_rejected = ${preferences.notify_replacement_rejected ?? existing[0].notify_replacement_rejected},
@@ -349,7 +325,6 @@ export async function createBatchNotificationsInApp(
             errorMessage = "User not found"
           } else {
             const user = userPrefs[0]
-            const fullName = `${user.first_name} ${user.last_name}`
 
             // Check if user should receive this notification type
             let shouldReceive = true
@@ -465,445 +440,9 @@ export async function createBatchNotifications(
 
     console.log("[v0] Batch notifications created successfully")
 
-    const type = notifications[0]?.type
-    const relatedId = notifications[0]?.relatedId
-
-    if (type === "replacement_available" && relatedId) {
-      // Send emails in background with delays, don't wait for completion
-      ;(async () => {
-        for (let i = 0; i < notifications.length; i++) {
-          const n = notifications[i]
-
-          // Add delay between emails to avoid rate limiting (except for first one)
-          if (i > 0) {
-            await new Promise((resolve) => setTimeout(resolve, 500))
-          }
-
-          try {
-            const userPrefs = await sql`
-              SELECT 
-                u.email,
-                u.first_name,
-                u.last_name,
-                np.enable_email,
-                np.notify_replacement_available
-              FROM users u
-              LEFT JOIN notification_preferences np ON u.id = np.user_id
-              WHERE u.id = ${n.userId}
-            `
-
-            if (userPrefs.length > 0) {
-              const user = userPrefs[0]
-              const shouldSendEmail =
-                user.enable_email === true &&
-                (user.notify_replacement_available === true || user.notify_replacement_available === null)
-
-              if (shouldSendEmail && user.email) {
-                const fullName = `${user.first_name} ${user.last_name}`
-                await sendEmailNotification(type, user.email, fullName, n.message, relatedId, n.userId)
-              }
-            }
-          } catch (error) {
-            console.error("[v0] Error sending email to user", n.userId, ":", error)
-          }
-        }
-      })().catch((error) => console.error("[v0] Batch email background process error:", error))
-    }
-
     return { success: true }
   } catch (error) {
     console.error("[v0] Batch notification error:", error)
     return { error: "Erreur lors de la création des notifications" }
-  }
-}
-
-export async function sendBatchReplacementEmails(
-  replacementId: number,
-  firefighterToReplaceName: string,
-  deadlineLabel: string,
-) {
-  // Only send emails in production
-  if (process.env.VERCEL_ENV !== "production") {
-    console.log("[v0] V0 PREVIEW: Skipping batch emails in preview environment")
-    return { success: true, skipped: true, sent: 0, failed: 0, recipients: [] }
-  }
-
-  console.log("[v0] PRODUCTION: sendBatchReplacementEmails called for replacement", replacementId)
-
-  try {
-    // Get replacement details
-    const replacement = await sql`
-      SELECT 
-        r.shift_date, 
-        r.shift_type, 
-        r.is_partial, 
-        r.start_time, 
-        r.end_time
-      FROM replacements r
-      WHERE r.id = ${replacementId}
-    `
-
-    if (replacement.length === 0) {
-      console.error("[v0] PRODUCTION ERROR: Replacement not found for batch emails")
-      return { success: false, error: "Replacement not found", sent: 0, failed: 0, recipients: [] }
-    }
-
-    const r = replacement[0]
-    console.log("[v0] PRODUCTION: Replacement details fetched successfully")
-
-    const partialHours =
-      r.is_partial && r.start_time && r.end_time
-        ? `${r.start_time.substring(0, 5)} - ${r.end_time.substring(0, 5)}`
-        : null
-
-    const eligibleUsers = await sql`
-      SELECT 
-        u.id,
-        u.email,
-        u.first_name,
-        u.last_name,
-        COALESCE(np.enable_email, true) as enable_email,
-        COALESCE(np.notify_replacement_available, true) as notify_replacement_available
-      FROM users u
-      LEFT JOIN notification_preferences np ON u.id = np.user_id
-      WHERE u.email IS NOT NULL
-        AND u.email != ''
-    `
-
-    const filteredUsers = eligibleUsers.filter(
-      (user: any) => user.enable_email === true && user.notify_replacement_available === true,
-    )
-
-    console.log(
-      "[v0] PRODUCTION: Found",
-      filteredUsers.length,
-      "eligible users for batch emails (out of",
-      eligibleUsers.length,
-      "total users)",
-    )
-
-    console.log("[v0] PRODUCTION: Recipient emails:", filteredUsers.map((u: any) => u.email).join(", "))
-
-    if (filteredUsers.length === 0) {
-      console.log("[v0] PRODUCTION: No eligible users, skipping emails")
-      return { success: true, sent: 0, failed: 0, recipients: [] }
-    }
-
-    console.log("[v0] PRODUCTION: Generating email contents...")
-    console.log("[v0] PRODUCTION: deadlineLabel parameter:", deadlineLabel)
-
-    // Generate all email contents
-    const emails = await Promise.all(
-      filteredUsers.map(async (user: any) => {
-        const fullName = `${user.first_name} ${user.last_name}`
-
-        let applyToken = crypto.randomUUID()
-        console.log("[v0] Generated applyToken:", applyToken)
-
-        const expiresAt = new Date()
-        expiresAt.setDate(expiresAt.getDate() + 7) // Token valid for 7 days
-        console.log("[v0] Token expires at:", expiresAt)
-
-        try {
-          console.log("[v0] Inserting token into database...")
-          await sql`
-            INSERT INTO application_tokens (token, replacement_id, user_id, expires_at)
-            VALUES (${applyToken}, ${replacementId}, ${user.id}, ${expiresAt})
-            ON CONFLICT (user_id, ${replacementId}) 
-            DO UPDATE SET token = ${applyToken}, expires_at = ${expiresAt}, used = false
-          `
-          console.log("[v0] Token inserted successfully")
-        } catch (error) {
-          console.error("[v0] Error creating application token:", error)
-          applyToken = undefined
-        }
-
-        console.log("[v0] Calling getReplacementAvailableEmail with applyToken:", applyToken)
-        const emailContent = await getReplacementAvailableEmail(
-          fullName,
-          parseLocalDate(r.shift_date).toLocaleDateString("fr-CA"),
-          r.shift_type,
-          firefighterToReplaceName,
-          r.is_partial,
-          partialHours,
-          applyToken,
-          deadlineLabel,
-        )
-
-        console.log("[v0] PRODUCTION: Email content generated successfully for", user.email)
-
-        return {
-          to: user.email,
-          subject: emailContent.subject,
-          html: emailContent.html,
-          userId: user.id,
-          name: fullName,
-        }
-      }),
-    )
-
-    console.log("[v0] PRODUCTION: Email contents generated, calling sendBatchEmails...")
-
-    const result = await sendBatchEmails(emails)
-
-    console.log("[v0] PRODUCTION: sendBatchEmails returned:", result)
-
-    if (!result.success) {
-      console.error("[v0] PRODUCTION ERROR: Batch emails failed, notifying admins...")
-
-      // The email failures should not create a separate notification card in the history
-      // Email system is being phased out
-      console.log("[v0] Email batch failed, but not creating system notification")
-    }
-
-    return {
-      success: result.success,
-      sent: result.sent || 0,
-      failed: result.failed || 0,
-      recipients: result.recipients || [],
-    }
-  } catch (error) {
-    console.error("[v0] PRODUCTION: sendBatchReplacementEmails error:", error)
-    if (error instanceof Error) {
-      console.error("[v0] PRODUCTION ERROR STACK:", error.stack)
-    }
-
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : "Unknown error",
-      sent: 0,
-      failed: 0,
-      recipients: [],
-    }
-  }
-}
-
-
-async function notifyAdminsOfEmailFailure(recipientEmail: string, notificationType: string, error: any) {
-  try {
-    const admins = await sql`
-      SELECT id FROM users WHERE is_admin = true
-    `
-
-    const errorMessage = error instanceof Error ? error.message : String(error)
-    const typeMap: Record<string, string> = {
-      replacement_available: "Remplacement disponible",
-      replacement_accepted: "Remplacement accepté",
-      replacement_rejected: "Remplacement rejeté",
-      application_approved: "Candidature approuvée",
-      application_rejected: "Candidature rejetée",
-      // Removed exchange_request, exchange_approved, exchange_rejected
-    }
-
-    const notificationTitle = typeMap[notificationType] || notificationType
-
-    for (const admin of admins) {
-      await sql`
-        INSERT INTO notifications (user_id, title, message, type)
-        VALUES (
-          ${admin.id}, 
-          ${"Échec d'envoi d'email"}, 
-          ${"L'email de notification '" + notificationTitle + "' à " + recipientEmail + " a échoué: " + errorMessage},
-          ${"system"}
-        )
-      `
-    }
-  } catch (notifyError) {
-    console.error("[v0] PRODUCTION: Failed to notify admins of email failure:", notifyError)
-  }
-}
-
-async function sendEmailNotification(
-  type: string,
-  email: string,
-  name: string,
-  message: string,
-  relatedId?: number,
-  userId?: number,
-) {
-  if (process.env.VERCEL_ENV !== "production") {
-    return
-  }
-
-  let emailContent
-  let applyToken: string | undefined
-
-  switch (type) {
-    case "replacement_available":
-      if (relatedId && userId) {
-        const replacement = await sql`
-          SELECT 
-            r.shift_date, 
-            r.shift_type, 
-            r.is_partial, 
-            r.start_time, 
-            r.end_time,
-            u.first_name || ' ' || u.last_name as firefighter_to_replace
-          FROM replacements r
-          LEFT JOIN users u ON r.user_id = u.id
-          WHERE r.id = ${relatedId}
-        `
-
-        if (replacement.length > 0) {
-          const r = replacement[0]
-          const partialHours =
-            r.is_partial && r.start_time && r.end_time
-              ? `${r.start_time.substring(0, 5)} - ${r.end_time.substring(0, 5)}`
-              : null
-
-          applyToken = crypto.randomUUID()
-
-          const expiresAt = new Date()
-          expiresAt.setDate(expiresAt.getDate() + 7)
-
-          try {
-            await sql`
-              INSERT INTO application_tokens (token, replacement_id, user_id, expires_at)
-              VALUES (${applyToken}, ${relatedId}, ${userId}, ${expiresAt})
-              ON CONFLICT (user_id, ${relatedId}) 
-              DO UPDATE SET token = ${applyToken}, expires_at = ${expiresAt}, used = false
-            `
-          } catch (error) {
-            console.error("Error creating application token:", error)
-            applyToken = undefined
-          }
-
-          emailContent = await getReplacementAvailableEmail(
-            name,
-            parseLocalDate(r.shift_date).toLocaleDateString("fr-CA"),
-            r.shift_type,
-            r.firefighter_to_replace || "Pompier supplémentaire",
-            r.is_partial,
-            partialHours,
-            applyToken,
-          )
-        }
-      }
-      break
-
-    case "replacement_accepted":
-    case "application_approved":
-      if (relatedId) {
-        const replacement = await sql`
-          SELECT 
-            r.shift_date, 
-            r.shift_type, 
-            r.is_partial, 
-            r.start_time, 
-            r.end_time,
-            u.first_name || ' ' || u.last_name as firefighter_to_replace
-          FROM replacements r
-          LEFT JOIN users u ON r.user_id = u.id
-          WHERE r.id = ${relatedId}
-        `
-        if (replacement.length > 0) {
-          const r = replacement[0]
-          const partialHours =
-            r.is_partial && r.start_time && r.end_time
-              ? `${r.start_time.substring(0, 5)} - ${r.end_time.substring(0, 5)}`
-              : null
-          emailContent = await getApplicationApprovedEmail(
-            name,
-            parseLocalDate(r.shift_date).toLocaleDateString("fr-CA"),
-            r.shift_type,
-            r.firefighter_to_replace || "Pompier supplémentaire",
-            r.is_partial,
-            partialHours,
-          )
-        }
-      }
-      break
-
-    case "replacement_rejected":
-    case "application_rejected":
-      if (relatedId) {
-        const replacement = await sql`
-          SELECT 
-            r.shift_date, 
-            r.shift_type, 
-            r.is_partial, 
-            r.start_time, 
-            r.end_time,
-            u.first_name || ' ' || u.last_name as firefighter_to_replace
-          FROM replacements r
-          LEFT JOIN users u ON r.user_id = u.id
-          WHERE r.id = ${relatedId}
-        `
-        if (replacement.length > 0) {
-          const r = replacement[0]
-          const partialHours =
-            r.is_partial && r.start_time && r.end_time
-              ? `${r.start_time.substring(0, 5)} - ${r.end_time.substring(0, 5)}`
-              : null
-          emailContent = await getApplicationRejectedEmail(
-            name,
-            parseLocalDate(r.shift_date).toLocaleDateString("fr-CA"),
-            r.shift_type,
-            r.firefighter_to_replace || "Pompier supplémentaire",
-            r.is_partial,
-            partialHours,
-          )
-        }
-      }
-      break
-
-    case "manual_message":
-      emailContent = {
-        subject: "Message important - Horaire SSIV",
-        html: `
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <meta charset="utf-8">
-              <style>
-                body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-                .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-                .header { background-color: #ef4444; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
-                .content { background-color: #f9fafb; padding: 30px; border-radius: 0 0 8px 8px; }
-                .message-box { background-color: white; padding: 20px; border-left: 4px solid #ef4444; margin: 20px 0; }
-                .footer { text-align: center; margin-top: 30px; font-size: 12px; color: #666; }
-              </style>
-            </head>
-            <body>
-              <div class="container">
-                <div class="header">
-                  <h1 style="margin: 0;">📢 Message de l'administration</h1>
-                </div>
-                <div class="content">
-                  <p>Bonjour ${name},</p>
-                  <div class="message-box">
-                    <p style="margin: 0; white-space: pre-wrap;">${message}</p>
-                  </div>
-                  <div class="footer">
-                    <p>Service des incendies</p>
-                  </div>
-                </div>
-              </div>
-            </body>
-          </html>
-        `,
-      }
-      break
-
-    // This notification type is no longer supported
-  }
-
-  if (emailContent) {
-    console.log("[v0] Calling sendEmail with subject:", emailContent.subject)
-    const result = await sendEmail({
-      to: email,
-      subject: emailContent.subject,
-      html: emailContent.html,
-    })
-    if (result.isTestModeRestriction) {
-      console.log("[v0] Email skipped due to Resend test mode - notification still created in database")
-    } else {
-      console.log("[v0] sendEmail result:", result)
-    }
-    if (!result.success) {
-      throw new Error(result.error?.message || "Email sending failed")
-    }
-  } else {
-    console.log("[v0] No email content generated for type:", type)
   }
 }

@@ -17,7 +17,6 @@ interface NotificationPreferencesFormProps {
 export function NotificationPreferencesForm({ userId, initialPreferences }: NotificationPreferencesFormProps) {
   const [preferences, setPreferences] = useState({
     enable_app: initialPreferences?.enable_app ?? true,
-    enable_email: initialPreferences?.enable_email ?? false,
     notify_replacement_available: true,
     notify_replacement_accepted: true,
     notify_replacement_rejected: initialPreferences?.notify_replacement_rejected ?? false,

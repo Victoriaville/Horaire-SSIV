@@ -27,7 +27,6 @@ interface DeliveryDetail {
   name: string
   channels: {
     inApp: boolean
-    email: boolean | "disabled"
   }
   status: "success" | "partial" | "failed" | "skipped"
 }

@@ -50,7 +50,6 @@ import { calculateAutoDeadline } from "@/lib/date-utils"
 import { DirectAssignmentDialog } from "@/components/direct-assignment-dialog"
 import { TimePickerInput } from "@/components/time-picker-input"
 import { AddSecondReplacementDialog } from "@/components/add-second-replacement-dialog" // Added
-import { EmailSendResultsModal } from "./email-send-results-modal"
 import { LeaveBankSelector } from "./leave-bank-selector"
 import { AddManualApplicationDialog } from "./add-manual-application-dialog"
 import { getActingDesignationsForRange } from "@/app/actions/calendar" // Added import
@@ -177,8 +176,6 @@ export function ShiftAssignmentDrawer({
     firstReplacementUserId: number
   } | null>(null)
 
-  const [emailResults, setEmailResults] = useState<any>(null)
-  const [showEmailResults, setShowEmailResults] = useState(false)
 
   const [extraRequestMode, setExtraRequestMode] = useState<"request" | "assign" | null>("request")
 
@@ -542,11 +539,6 @@ export function ShiftAssignmentDrawer({
     }
 
     toast.success("Demande de remplacement créée avec succès")
-
-    if (result.emailResults) {
-      setEmailResults(result.emailResults)
-      setShowEmailResults(true)
-    }
 
     const data = await getReplacementsForShift(shiftDate, shift.shift_type, shift.team_id)
     setReplacements(data)
@@ -2815,16 +2807,6 @@ export function ShiftAssignmentDrawer({
           }}
         />
       )}
-
-      <EmailSendResultsModal
-        open={showEmailResults}
-        onOpenChange={setShowEmailResults}
-        results={emailResults}
-        onRetry={async () => {
-          // Close modal for now - retry functionality can be added later
-          setShowEmailResults(false)
-        }}
-      />
 
       {/* Applications Dialog */}
       {shift && selectedReplacementId && (

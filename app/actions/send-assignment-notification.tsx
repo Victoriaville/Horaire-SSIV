@@ -3,7 +3,6 @@
 import { sql } from "@/lib/db"
 import { getSession } from "@/app/actions/auth"
 import { revalidatePath } from "next/cache"
-import { sendEmail, getApplicationApprovedEmail, getApplicationRejectedEmail } from "@/lib/email"
 import { createNotification } from "@/app/actions/notifications"
 
 export async function sendAssignmentNotification(replacementId: number) {
@@ -40,7 +39,6 @@ export async function sendAssignmentNotification(replacementId: number) {
 
     const userPrefs = await sql`
       SELECT 
-        enable_email,
         enable_app,
         notify_replacement_accepted
       FROM notification_preferences
@@ -51,10 +49,8 @@ export async function sendAssignmentNotification(replacementId: number) {
       return { error: "Le pompier a désactivé les notifications de remplacement" }
     }
 
-    const prefs = userPrefs[0]
     const typesSent: string[] = []
     const typesFailed: string[] = []
-    const fullName = `${r.first_name} ${r.last_name}`
 
     const partialHours =
       r.is_partial && r.start_time && r.end_time
@@ -82,42 +78,11 @@ export async function sendAssignmentNotification(replacementId: number) {
       typesFailed.push(...notificationResult.channelsFailed)
     }
 
-    // Email notification for accepted candidate
-    if (prefs.enable_email === true && r.email) {
-      if (process.env.VERCEL_ENV === "production") {
-        const partialHours =
-          r.is_partial && r.start_time && r.end_time
-            ? `${r.start_time.substring(0, 5)} - ${r.end_time.substring(0, 5)}`
-            : null
-
-        const emailContent = getApplicationApprovedEmail(
-          fullName,
-          {
-            date: r.shift_date,
-            type: r.shift_type,
-            firefighterToReplace: r.replaced_name,
-          },
-          partialHours,
-        )
-
-        try {
-          await sendEmail(r.email, emailContent.subject, emailContent.html, emailContent.text)
-          typesSent.push("email")
-        } catch (emailError) {
-          console.error("Email sending failed:", emailError)
-          await notifyAdminsOfEmailFailure(r.email, "replacement_accepted", emailError)
-          typesFailed.push("email")
-        }
-      }
-    }
-
     const rejectedCandidates = await sql`
       SELECT 
         ra.applicant_id,
         u.first_name,
         u.last_name,
-        u.email,
-        np.enable_email,
         np.enable_app,
         np.notify_replacement_rejected
       FROM replacement_applications ra
@@ -129,8 +94,6 @@ export async function sendAssignmentNotification(replacementId: number) {
     `
 
     for (const rejected of rejectedCandidates) {
-      const rejectedFullName = `${rejected.first_name} ${rejected.last_name}`
-
       const partialHoursRejected =
         r.is_partial && r.start_time && r.end_time
           ? `${r.start_time.substring(0, 5)} - ${r.end_time.substring(0, 5)}`
@@ -156,34 +119,6 @@ export async function sendAssignmentNotification(replacementId: number) {
       if (rejectedNotificationResult.channelsFailed) {
         typesFailed.push(...rejectedNotificationResult.channelsFailed)
       }
-
-      // Email notification for rejected candidate
-      if (rejected.enable_email === true && rejected.email) {
-        if (process.env.VERCEL_ENV === "production") {
-          const partialHours =
-            r.is_partial && r.start_time && r.end_time
-              ? `${r.start_time.substring(0, 5)} - ${r.end_time.substring(0, 5)}`
-              : null
-
-          const emailContent = getApplicationRejectedEmail(
-            rejectedFullName,
-            {
-              date: r.shift_date,
-              type: r.shift_type,
-              firefighterToReplace: r.replaced_name,
-            },
-            partialHours,
-          )
-
-          try {
-            await sendEmail(rejected.email, emailContent.subject, emailContent.html, emailContent.text)
-            typesSent.push("email")
-          } catch (emailError) {
-            console.error("Email sending failed for rejected candidate:", emailError)
-            typesFailed.push("email")
-          }
-        }
-      }
     }
 
     await sql`
@@ -208,29 +143,5 @@ export async function sendAssignmentNotification(replacementId: number) {
   } catch (error) {
     console.error("Send assignment notification error:", error)
     return { error: "Erreur lors de l'envoi de la notification" }
-  }
-}
-
-async function notifyAdminsOfEmailFailure(recipientEmail: string, notificationType: string, error: any) {
-  try {
-    const admins = await sql`
-      SELECT id FROM users WHERE is_admin = true
-    `
-
-    const errorMessage = error instanceof Error ? error.message : String(error)
-
-    for (const admin of admins) {
-      await sql`
-        INSERT INTO notifications (user_id, title, message, type)
-        VALUES (
-          ${admin.id}, 
-          ${"Échec d'envoi d'email"}, 
-          ${"L'email de notification de remplacement assigné à " + recipientEmail + " a échoué: " + errorMessage},
-          ${"system"}
-        )
-      `
-    }
-  } catch (notifyError) {
-    console.error("Failed to notify admins of email failure:", notifyError)
   }
 }

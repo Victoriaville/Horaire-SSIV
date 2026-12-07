@@ -34,7 +34,7 @@ export default async function SettingsPage() {
     },
     {
       title: "Préférences de notification",
-      description: "Gérer vos préférences de notification par email",
+      description: "Gérer vos préférences de notification",
       href: "/dashboard/settings/notifications",
       icon: (
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
