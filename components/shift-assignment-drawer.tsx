@@ -1009,26 +1009,6 @@ export function ShiftAssignmentDrawer({
     }
   }
 
-  const availableFirefighters = [...allFirefighters].sort((a, b) => {
-    // Role priority: captain (1) > lieutenant (2) > firefighter (3)
-    const rolePriority = { captain: 1, lieutenant: 2, firefighter: 3 }
-    const priorityA = rolePriority[a.role] || 3
-    const priorityB = rolePriority[b.role] || 3
-
-    if (priorityA !== priorityB) {
-      return priorityA - priorityB
-    }
-
-    // For same role, sort by position_code (Capitaine, Lieutenant, pp1, pp2, pp3, pp4, pp5, pp6)
-    const posA = a.position_code || "pp999" // Changed fallback to pp999 for stable sort
-    const posB = b.position_code || "pp999"
-
-    const numA = posA.match(/\d+/) ? Number.parseInt(posA.match(/\d+/)[0]) : 999
-    const numB = posB.match(/\d+/) ? Number.parseInt(posB.match(/\d+/)[0]) : 999
-
-    return numA - numB
-  })
-
   const permanentTeamMemberIds = useMemo(() => {
     const ids = new Set<number>()
     // Add all user_ids from currentAssignments - these are the permanent team members
