@@ -86,6 +86,7 @@ interface ShiftAssignmentDrawerProps {
     first_name: string
     last_name: string
     role: string
+    email?: string | null
     is_extra?: boolean
     is_partial?: boolean
     start_time?: string
