@@ -54,7 +54,7 @@ WHERE user_id IN (
 GROUP BY user_id;
 
 -- Check for notification preferences
-SELECT np.id, np.user_id, np.enable_email, np.enable_app, np.enable_telegram
+SELECT np.id, np.user_id, np.enable_app
 FROM notification_preferences np
 WHERE np.user_id IN (
   SELECT id FROM users WHERE first_name LIKE '%pompiers%' OR last_name LIKE '%supplémentaire%'

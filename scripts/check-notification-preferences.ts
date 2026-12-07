@@ -37,7 +37,6 @@ async function checkPreferences() {
         INSERT INTO notification_preferences (
           user_id,
           enable_app,
-          enable_email,
           enable_sms,
           notify_replacement_available,
           notify_replacement_accepted,
@@ -49,7 +48,6 @@ async function checkPreferences() {
           notify_application_approved
         ) VALUES (
           ${userId},
-          true,
           true,
           false,
           true,
