@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { APP_VERSION } from "@/lib/version"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { CalendarDays } from "lucide-react"
 import { useRouter } from "next/navigation"
 
@@ -15,6 +15,11 @@ export default function LoginPage() {
   const router = useRouter()
   const [loginError, setLoginError] = useState("")
   const [isPending, setIsPending] = useState(false)
+  const [version, setVersion] = useState("")
+
+  useEffect(() => {
+    setVersion(APP_VERSION)
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -57,7 +62,7 @@ export default function LoginPage() {
       <div className="fixed bottom-6 right-6 text-sm text-gray-500 hover:text-gray-700 transition-colors cursor-default">
         <div className="text-center">
           <div className="font-semibold text-gray-600">Horaire SSIV</div>
-          <div className="text-xs">{APP_VERSION}</div>
+          <div className="text-xs">{version}</div>
         </div>
       </div>
       <Card className="w-full max-w-md">
