@@ -900,14 +900,6 @@ export async function deleteApprovedExchange(exchangeId: number) {
         newValues: { status: "cancelled" },
       })
 
-      // Optionally notify the users
-      try {
-        // You could send cancellation emails here if needed
-        console.log("[v0] Approved exchange deleted - notifying users")
-      } catch (emailError) {
-        console.error("[v0] Error notifying users:", emailError)
-      }
-
       revalidatePath("/dashboard/exchanges")
       revalidatePath("/dashboard/calendar")
 
@@ -1071,20 +1063,6 @@ export async function cancelExchangeRequest(exchangeId: number) {
         oldValues: { status: exchange.status },
         newValues: { status: "cancelled" },
       })
-    }
-
-    // Optionally notify the users
-    try {
-      const users = await sql`
-        SELECT id, email, first_name, last_name
-        FROM users
-        WHERE id IN (${exchange.requester_id}, ${exchange.target_id})
-      `
-
-      // You could send cancellation emails here if needed
-      console.log("[v0] Exchange cancelled - notifying users")
-    } catch (emailError) {
-      console.error("[v0] Error notifying users:", emailError)
     }
 
     revalidatePath("/dashboard/exchanges")
@@ -1326,7 +1304,7 @@ export async function createExchangeAsAdmin(data: {
     // Create in-app notifications for the exchange
     try {
       const users = await sql`
-        SELECT id, email, first_name, last_name
+        SELECT id, first_name, last_name
         FROM users
         WHERE id IN (${data.requesterId}, ${data.targetId})
       `
@@ -1360,7 +1338,7 @@ export async function createExchangeAsAdmin(data: {
 
       if (data.autoApprove) {
         // Create approval notifications for both users
-        if (requesterUser?.email) {
+        if (requesterUser && targetUser) {
           await createNotification(
             requesterUser.id,
             "✅ Échange de quart approuvé",
@@ -1371,7 +1349,7 @@ export async function createExchangeAsAdmin(data: {
           )
         }
 
-        if (targetUser?.email) {
+        if (requesterUser && targetUser) {
           await createNotification(
             data.targetId,
             "✅ Échange de quart approuvé",
@@ -1383,7 +1361,7 @@ export async function createExchangeAsAdmin(data: {
         }
       } else {
         // Create a request notification for the target and a confirmation for the requester
-        if (targetUser?.email) {
+        if (requesterUser && targetUser) {
           await createNotification(
             data.targetId,
             "Nouvelle demande d'échange de quart",
@@ -1394,7 +1372,7 @@ export async function createExchangeAsAdmin(data: {
           )
         }
 
-        if (requesterUser?.email) {
+        if (requesterUser && targetUser) {
           await createNotification(
             data.requesterId,
             "Demande d'échange envoyée",
@@ -1405,8 +1383,8 @@ export async function createExchangeAsAdmin(data: {
           )
         }
       }
-    } catch (emailError) {
-      console.error("[v0] Error sending emails:", emailError)
+    } catch (notificationError) {
+      console.error("[v0] Error creating exchange notifications:", notificationError)
     }
 
     revalidatePath("/dashboard/exchanges")
