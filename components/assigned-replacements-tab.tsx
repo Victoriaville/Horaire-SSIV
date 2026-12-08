@@ -31,7 +31,7 @@ function formatConfirmationChannel(channel: string): string {
     'sms': 'SMS',
     'somum': 'SOMUM',
     'manual': 'Manuel',
-    'email': 'Email'
+    'email': 'Ancien canal'
   }
   return channelLabels[channel] || channel
 }

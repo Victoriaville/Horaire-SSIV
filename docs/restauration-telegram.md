@@ -1,6 +1,6 @@
 # Restauration complète de Telegram (Horaire SSIV)
 
-Ce document décrit, étape par étape, comment remettre en fonction toutes les fonctions Telegram qui ont été retirées de l'application en mars 2026. Il a été rédigé à partir de l'analyse de l'historique Git. Rien n'a été restauré au moment de la rédaction : l'application tourne actuellement sans Telegram (notifications dans l'application et par courriel seulement).
+Ce document décrit, étape par étape, comment remettre en fonction toutes les fonctions Telegram qui ont été retirées de l'application en mars 2026. Il a été rédigé à partir de l'analyse de l'historique Git. Rien n'a été restauré au moment de la rédaction. Actuellement, l'application n'envoie de notifications ni par Telegram ni par courriel.
 
 ## 1. Références Git
 
@@ -292,7 +292,7 @@ Restaurer les fichiers de la section 3.2 dans cet ordre :
 7. `app/dashboard/settings/page.tsx`;
 8. `app/dashboard/settings/notification-history/[id]/page.tsx`.
 
-Après chaque groupe, vérifier que les notifications internes et les courriels restent fonctionnels. Ne pas restaurer les anciennes versions si le diff contient un changement récent qui n'est pas lié à Telegram.
+Après chaque groupe, vérifier que les notifications dans l'application restent fonctionnelles. Ne pas restaurer les anciennes versions si le diff contient un changement récent qui n'est pas lié à Telegram.
 
 **Validation obligatoire :** aucune erreur TypeScript et aucun canal non-Telegram n'est perdu.
 
@@ -377,7 +377,7 @@ Faire les tests de la section 7 dans l'ordre. Utiliser un compte de test et reli
 5. **Page « Connexions Telegram »** : la liste doit afficher le bon état par utilisateur, et le bouton d'exigence doit mettre à jour `telegram_required` et écrire une entrée d'audit `telegram_requirement_changed`.
 6. **Utilisateur non connecté à Telegram** : la bannière et le modal doivent apparaître seulement pour les non-administrateurs avec `telegram_required = true`.
 7. **Canal désactivé** : décocher Telegram dans les préférences ne doit plus envoyer de message.
-8. **Non-régression** : mot de passe forcé, redirections de connexion, courriels et notifications dans l'application doivent fonctionner comme avant.
+8. **Non-régression** : le changement obligatoire de mot de passe, les redirections de connexion et les notifications dans l'application doivent fonctionner comme avant.
 
 ## 8. Points de vigilance
 
@@ -422,7 +422,7 @@ Seulement si l'on décide définitivement de retirer Telegram :
 
 1. Désactiver le webhook Telegram.
 2. Revenir au commit de référence du code.
-3. Vérifier que les notifications internes et courriels fonctionnent.
+3. Vérifier que les notifications dans l'application fonctionnent.
 4. Faire une sauvegarde de la base active avant suppression.
 5. Exécuter `scripts/024-remove-telegram-from-database.sql` une seule fois.
 6. Vérifier que les colonnes et la table ont été supprimées.
