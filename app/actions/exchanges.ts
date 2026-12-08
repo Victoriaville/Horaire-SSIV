@@ -1323,7 +1323,7 @@ export async function createExchangeAsAdmin(data: {
       }
     }
 
-    // Send notification emails
+    // Create in-app notifications for the exchange
     try {
       const users = await sql`
         SELECT id, email, first_name, last_name
@@ -1359,7 +1359,7 @@ export async function createExchangeAsAdmin(data: {
       })
 
       if (data.autoApprove) {
-        // Send approval emails to both users
+        // Create approval notifications for both users
         if (requesterUser?.email) {
           await createNotification(
             requesterUser.id,
@@ -1382,7 +1382,7 @@ export async function createExchangeAsAdmin(data: {
           )
         }
       } else {
-        // Send request email to target and confirmation to requester
+        // Create a request notification for the target and a confirmation for the requester
         if (targetUser?.email) {
           await createNotification(
             data.targetId,
