@@ -19,7 +19,6 @@ DROP TABLE IF EXISTS telegram_link_codes CASCADE;
 
 -- Verification: These tables/columns should remain intact
 -- - users table: all other columns intact
--- - notification_preferences table: enable_app, enable_email, notify_* columns intact
+-- - notification_preferences table: enable_app and notify_* columns intact
 -- - notifications table: unchanged
 -- - replacements table: unchanged
--- - All notification logic continues to work with in-app and email only

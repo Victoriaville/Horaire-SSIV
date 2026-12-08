@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS manual_notification_deliveries (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   user_name TEXT, -- Nom complet pour l'historique
   delivery_status TEXT NOT NULL CHECK (delivery_status IN ('success', 'partial', 'failed', 'skipped')),
-  channels_sent TEXT[] DEFAULT '{}', -- Canaux envoyés avec succès: 'in_app', 'email', 'telegram'
+  channels_sent TEXT[] DEFAULT '{}', -- Canaux envoyés avec succès
   channels_failed TEXT[] DEFAULT '{}', -- Canaux qui ont échoué
   error_message TEXT, -- Message d'erreur si applicable
   sent_at TIMESTAMP DEFAULT NOW()

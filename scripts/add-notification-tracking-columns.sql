@@ -19,4 +19,4 @@ WHERE notification_sent IS NULL;
 COMMENT ON COLUMN replacements.notification_sent IS 'Indicates if notification has been manually sent to the firefighter';
 COMMENT ON COLUMN replacements.notification_sent_at IS 'Timestamp (UTC) when notification was sent';
 COMMENT ON COLUMN replacements.notification_sent_by IS 'User ID of admin who sent the notification';
-COMMENT ON COLUMN replacements.notification_types_sent IS 'Array of notification types sent: ["email", "sms", "telegram"]';
+COMMENT ON COLUMN replacements.notification_types_sent IS 'Array of notification types sent';

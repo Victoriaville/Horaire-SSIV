@@ -16,7 +16,7 @@ CREATE INDEX IF NOT EXISTS idx_notifications_created_at ON notifications(created
 
 -- Add comments for documentation
 COMMENT ON COLUMN notifications.delivery_status IS 'Status: success, partial, failed, skipped';
-COMMENT ON COLUMN notifications.channels_sent IS 'Array of successful channels: in_app, email, telegram';
+COMMENT ON COLUMN notifications.channels_sent IS 'Array of successful channels';
 COMMENT ON COLUMN notifications.channels_failed IS 'Array of failed channels';
 COMMENT ON COLUMN notifications.error_message IS 'Error details if delivery failed';
 COMMENT ON COLUMN notifications.sent_by IS 'User ID who sent the notification (for manual messages)';
