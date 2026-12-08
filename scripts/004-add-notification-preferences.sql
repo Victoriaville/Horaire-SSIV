@@ -5,7 +5,6 @@ CREATE TABLE IF NOT EXISTS notification_preferences (
   
   -- Notification channels
   enable_app BOOLEAN DEFAULT true,
-  enable_email BOOLEAN DEFAULT false,
   enable_sms BOOLEAN DEFAULT false,
   
   -- Notification types
@@ -27,7 +26,7 @@ CREATE TABLE IF NOT EXISTS notification_preferences (
 CREATE INDEX IF NOT EXISTS idx_notification_preferences_user_id ON notification_preferences(user_id);
 
 -- Insert default preferences for existing users
-INSERT INTO notification_preferences (user_id, enable_app, enable_email, enable_sms)
-SELECT id, true, false, false
+INSERT INTO notification_preferences (user_id, enable_app, enable_sms)
+SELECT id, true, false
 FROM users
 ON CONFLICT (user_id) DO NOTHING;
